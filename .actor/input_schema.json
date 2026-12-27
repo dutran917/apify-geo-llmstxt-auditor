@@ -1,0 +1,37 @@
+{
+  "title": "GEO & llms.txt AI Visibility Auditor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Target Website URLs or Domains",
+      "type": "array",
+      "description": "List of root domains or URLs to audit for ChatGPT, Perplexity, Claude & Google AI Overviews readiness.",
+      "editor": "stringList",
+      "prefill": ["https://dutran917.github.io/tools/"]
+    },
+    "maxPagesPerDomain": {
+      "title": "Max Pages to Audit per Domain",
+      "type": "integer",
+      "description": "Maximum number of key pages (discovered via sitemap.xml and internal links) to audit and include in the generated llms.txt & llms-full.txt.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "generateLlmsFull": {
+      "title": "Generate llms-full.txt Markdown Bundle",
+      "type": "boolean",
+      "description": "When enabled, extracts clean LLM-ready Markdown content from each audited page into a combined llms-full.txt string.",
+      "default": true
+    },
+    "concurrency": {
+      "title": "Bulk Domain Concurrency (Agency Batch Mode)",
+      "type": "integer",
+      "description": "Number of domains audited in parallel when scanning large 100-5,000 domain prospect lists.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 12
+    }
+  },
+  "required": ["urls"]
+}

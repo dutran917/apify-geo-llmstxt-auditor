@@ -1,0 +1,17 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "GEO Domain Audit & Generated llms.txt Output",
+  "description": "Complete AI visibility audit, 16-bot crawler matrix, prioritized GEO fixes, and generated llms.txt / llms-full.txt files.",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "GEO Audit Overview Table",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "results": {
+      "type": "string",
+      "title": "Full JSON Dataset (Includes generatedLlmsTxt & generatedLlmsFullTxt)",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

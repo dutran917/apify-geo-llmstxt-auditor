@@ -1,0 +1,14 @@
+{
+  "name": "geo-llmstxt-auditor",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AI-SEO / GEO Citation Auditor & llms.txt + llms-full.txt Generator for Apify Store & MCP Agents",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "apify": "^3.3.2",
+    "cheerio": "^1.0.0"
+  }
+}

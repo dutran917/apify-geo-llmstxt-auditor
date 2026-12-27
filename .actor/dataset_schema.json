@@ -1,0 +1,34 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "GEO Domain Audit & llms.txt Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "geoScore",
+          "grade",
+          "pagesAudited",
+          "hasExistingLlmsTxt",
+          "allowedAiBotsCount",
+          "blockedAiBots",
+          "topFixes"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "geoScore": { "label": "GEO Score (0-100)", "format": "number" },
+          "grade": { "label": "Grade", "format": "text" },
+          "pagesAudited": { "label": "Pages Audited", "format": "number" },
+          "hasExistingLlmsTxt": { "label": "Has /llms.txt", "format": "boolean" },
+          "allowedAiBotsCount": { "label": "Allowed AI Crawlers (/16)", "format": "number" },
+          "blockedAiBots": { "label": "Blocked AI Crawlers", "format": "array" },
+          "topFixes": { "label": "Top Priority Fixes", "format": "array" }
+        }
+      }
+    }
+  }
+}
