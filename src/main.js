@@ -34,28 +34,35 @@ async function safeCharge(eventName, count = 1) {
 }
 
 let cachedProxyConfig = undefined;
-async function getProxyUrl() {
+async function getDatacenterProxyUrl() {
   try {
     if (cachedProxyConfig === undefined) {
+      // Strictly Apify default Datacenter pool ONLY — never use per-GB RESIDENTIAL ($8/GB)
       cachedProxyConfig = (await Actor.createProxyConfiguration()) || null;
     }
-    return cachedProxyConfig ? await cachedProxyConfig.newUrl() : undefined;
+    if (!cachedProxyConfig) return undefined;
+    const url = await cachedProxyConfig.newUrl();
+    if (/RESIDENTIAL|GOOGLE_SERP/i.test(String(url || ''))) return undefined;
+    return url;
   } catch {
     cachedProxyConfig = null;
     return undefined;
   }
 }
 
-async function fetchText(url, timeoutMs = 12000) {
-  // Pass 1: Direct Chrome TLS-fingerprint request via got-scraping (fast, $0 proxy cost, passes standard Cloudflare TLS checks)
-  for (const useProxy of [false, true]) {
+async function fetchText(url, timeoutMs = 8000, allowProxyRetry = true) {
+  // Pass 1: Direct Chrome TLS-fingerprint request via got-scraping ($0 proxy cost)
+  // Pass 2 (at most 1 retry): Datacenter proxy ONLY (hard-blocks per-GB Residential proxy bleed!)
+  const passes = allowProxyRetry ? [false, true] : [false];
+  for (const useProxy of passes) {
     try {
-      const proxyUrl = useProxy ? await getProxyUrl() : undefined;
+      const proxyUrl = useProxy ? await getDatacenterProxyUrl() : undefined;
       if (useProxy && !proxyUrl) break;
       const res = await gotScraping({
         url,
         proxyUrl,
         timeout: { request: timeoutMs },
+        retry: { limit: 0 },
         followRedirect: true,
         throwHttpErrors: false,
         headerGeneratorOptions: {
@@ -64,12 +71,12 @@ async function fetchText(url, timeoutMs = 12000) {
           operatingSystems: ['macos', 'windows'],
         },
       });
-      const body = String(res.body || '');
+      const body = String(res.body || '').slice(0, 900000);
       const isCfChallenge =
         (res.statusCode === 403 || res.statusCode === 429 || res.statusCode === 503) &&
         /cf-mitigated|Just a moment\.\.\.|challenge-platform/i.test(body);
       if (isCfChallenge && !useProxy) {
-        continue; // Automatically escalate to Apify Proxy on Pass 2
+        continue; // At most 1 Datacenter proxy retry
       }
       return {
         ok: res.statusCode >= 200 && res.statusCode < 400,
@@ -334,14 +341,23 @@ try {
     const queue = [entryUrl.href, ...sitemapUrls];
     const visited = new Set();
     const auditedPages = [];
+    let consecutiveWafBlocks = 0;
 
     while (queue.length > 0 && auditedPages.length < maxPagesPerDomain) {
+      // Domain WAF circuit breaker: stop immediately after 2 consecutive blocked pages so 5,000 WAF URLs never waste compute
+      if (consecutiveWafBlocks >= 2) break;
       const nextUrl = queue.shift();
       if (!nextUrl || visited.has(nextUrl)) continue;
       visited.add(nextUrl);
 
-      const pageRes = await fetchText(nextUrl, 10000);
-      if (!pageRes.ok || !/<html|<body|<h1|<title/i.test(pageRes.text)) continue;
+      const pageRes = await fetchText(nextUrl, 8000, consecutiveWafBlocks === 0);
+      if (!pageRes.ok || !/<html|<body|<h1|<title/i.test(pageRes.text)) {
+        if (pageRes.wafChallenged || pageRes.status === 403 || pageRes.status === 429) {
+          consecutiveWafBlocks++;
+        }
+        continue;
+      }
+      consecutiveWafBlocks = 0;
 
       const analysis = analyzeHtmlPage(pageRes.finalUrl, pageRes.text);
       auditedPages.push(analysis);
