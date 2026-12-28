@@ -327,10 +327,21 @@ try {
       basePathPrefix ? fetchText(`${origin}${basePathPrefix}/sitemap.xml`, 8000) : Promise.resolve({ ok: false, text: '' }),
     ]);
 
-    const robotsAudit = parseRobotsAiPermissions(robotsRes.ok ? robotsRes.text : '');
+    function isValidLlmsMarkdown(resObj) {
+      if (!resObj || !resObj.ok || !resObj.text) return false;
+      const sample = String(resObj.text).trim().slice(0, 4000);
+      // Reject HTML SPA soft-404 pages that return HTTP 200 with <!DOCTYPE html> / <html> / <head>
+      if (/^<!doctype\s+html|^<html\b|<head\b|<body\b|<script\b/i.test(sample)) return false;
+      // Must contain at least one proper Markdown H1/H2 heading line (`# Title`)
+      return /^#{1,2}\s+\S+/m.test(sample);
+    }
+
+    const robotsAudit = parseRobotsAiPermissions(
+      robotsRes.ok && !/^<!doctype\s+html|^<html\b/i.test(robotsRes.text.trim()) ? robotsRes.text : ''
+    );
     const existingLlmsTxt =
-      (subLlmsRes.ok && subLlmsRes.text.includes('#') ? subLlmsRes.text : '') ||
-      (rootLlmsRes.ok && rootLlmsRes.text.includes('#') ? rootLlmsRes.text : '');
+      (isValidLlmsMarkdown(subLlmsRes) ? subLlmsRes.text : '') ||
+      (isValidLlmsMarkdown(rootLlmsRes) ? rootLlmsRes.text : '');
     const hasExistingLlmsTxt = Boolean(existingLlmsTxt.trim());
 
     const sitemapXml = (subSitemapRes.ok && subSitemapRes.text.includes('<loc>'))
