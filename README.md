@@ -1,36 +1,103 @@
-# AI-SEO / GEO Citation Auditor & `llms.txt` Generator (MCP Ready)
+# AI-SEO & `llms.txt` Auditor (Bulk GEO Readiness & AI Crawler Matrix)
 
-Audit any website or client domain for **Generative Engine Optimization (GEO)** and **AI Search Visibility** across **ChatGPT Search, Perplexity, Claude, Google AI Overviews, and Microsoft Copilot** — and automatically generate production-ready **`/llms.txt`** and **`/llms-full.txt`** Markdown index files.
+> **Actively Maintained • MCP / n8n / Make Ready • Built-in Chrome TLS + Apify Proxy Cloudflare Fallback**
 
-## What This Actor Does
+Audit **1 to 5,000+ websites per run** for **Generative Engine Optimization (GEO)** and **AI Citation Readiness** across **ChatGPT Search, Perplexity, Anthropic Claude, Google AI Overviews, and Microsoft Copilot** — and automatically generate production-ready **`/llms.txt`** and **`/llms-full.txt`** files plus decision-maker contact emails for AI-SEO agency outreach.
 
-1. **16-Bot AI Crawler `robots.txt` Matrix:** Verifies whether `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-Web`, `PerplexityBot`, `Google-Extended`, `Applebot-Extended`, `Amazonbot`, `Meta-ExternalAgent`, `DuckAssistBot`, `YouBot`, `CCBot`, `Cohere-ai`, `Bytespider`, and `Diffbot` are permitted or blocked.
-2. **Deep Page-Level GEO Citation Scoring (`0–100`):** Crawls key pages via `/sitemap.xml` and internal navigation to verify single-`<h1>` hierarchy, answer-first lead paragraphs, comparison table extractability, numeric fact density, and `Schema.org` JSON-LD entities.
-3. **Instant `/llms.txt` & `/llms-full.txt` Generation:** Produces clean, hierarchical Markdown files following the `llmstxt.org` specification so developers, SEO agencies, and AI coding agents (Claude Code, Cursor, MCP clients) can deploy them immediately.
-4. **Prioritized Fix Roadmap:** Returns concrete technical fixes ranked by AI citation impact.
+---
 
-## MCP Server Usage (Claude Code / Cursor / AI Agents)
+## 💰 Transparent Pay-Per-Event Pricing (Works With Apify's Free $5/mo Credit)
 
-Connect directly via Apify's MCP endpoint (`https://mcp.apify.com`) and prompt your agent:
-> *"Run geo-llmstxt-auditor on https://example.com with maxPagesPerDomain=10 and save the generatedLlmsTxt to public/llms.txt."*
+No monthly subscription lock-in. Every Apify account receives **$5.00/month in free platform credits**, letting you audit ~300 pages for **$0 out of pocket**:
 
-## Example Input
+| Event | Unit Price (Free Tier) | Volume Example (100 Pages / 15 Sites) | Volume Example (1,000 Pages) |
+|---|---|---|---|
+| `PAGE_AUDITED` | **$0.015 / page** (`$15.00 / 1k`) | `$1.50` *(covered by free $5 credit)* | `$15.00` *(Scale/Business discounts apply)* |
+| `LLMS_TXT_GENERATED` | **$0.05 / domain** | `$0.75` *(15 ready-to-host `llms.txt` bundles)* | — |
+| Unreachable / Offline URLs | **$0.00** | **$0.00** *(never billed)* | **$0.00** |
+
+---
+
+## 🚀 What You Get Per Audited Domain
+
+1. **16-Crawler AI `robots.txt` Permission Matrix:** Verifies exact allow/block status for `OAI-SearchBot`, `GPTBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Claude-Web`, `Google-Extended`, `Applebot-Extended`, `Amazonbot`, `Meta-ExternalAgent`, `CCBot`, `Cohere-ai`, and more.
+2. **0–100 GEO Citation Score & Letter Grade (`A+` to `D`):** Evaluates single-`<h1>` compliance (87% of ChatGPT-cited pages use a single H1), answer-first lead paragraph density, extractable HTML tables/lists, numeric statistics, and `Schema.org` JSON-LD entities (`Organization`, `SoftwareApplication`, `Product`, `Article`).
+3. **Instant `/llms.txt` & `/llms-full.txt` Generation:** Outputs clean, spec-compliant (`llmstxt.org`) Markdown files ready to drop straight into `public/llms.txt`.
+4. **B2B Agency Lead Emails (`contactEmails`):** Extracts public business emails so SEO agencies can turn low-scoring (`C`/`D` grade) domains directly into high-converting GEO audit pitches.
+5. **Cloudflare / WAF Resilience:** Uses Chrome 131+ TLS fingerprint impersonation (`got-scraping`) first at `$0` proxy cost, automatically escalating to Apify Proxy only when a target domain triggers a WAF challenge.
+
+---
+
+## 📦 Sample JSON Output
 
 ```json
 {
-  "urls": ["https://dutran917.github.io/tools/"],
-  "maxPagesPerDomain": 8,
-  "generateLlmsFull": true
+  "domain": "dutran917.github.io/tools",
+  "entryUrl": "https://dutran917.github.io/tools/",
+  "auditedAt": "2026-12-28T02:30:14.112Z",
+  "geoScore": 92,
+  "grade": "A+ (AI Citation Ready)",
+  "pagesAudited": 8,
+  "hasExistingLlmsTxt": true,
+  "hasSitemapXml": true,
+  "contactEmails": [],
+  "allowedAiBotsCount": 16,
+  "blockedAiBots": [],
+  "topFixes": [],
+  "generatedLlmsTxt": "# Smart SaaS & Creator Tools Hub\n\n> Free interactive browser calculators, Bulk B2B Cloud APIs / MCP Actors...\n\n## Core Pages\n- [Smart SaaS & Creator Tools Directory](https://dutran917.github.io/tools/): Official verified links...",
+  "pageAudits": [
+    {
+      "url": "https://dutran917.github.io/tools/",
+      "title": "Smart SaaS & Creator Tools Directory (2026 Official Links & B2B Cloud APIs)",
+      "h1Count": 1,
+      "h2Count": 12,
+      "tableCount": 0,
+      "schemaTypes": ["Organization", "WebSite", "ItemList"],
+      "pageGeoScore": 92
+    }
+  ]
 }
 ```
 
 ---
 
-## 🔗 Related Bulk B2B Cloud APIs & Free Tools by [@dutran917](https://apify.com/dutran917)
+## 🔌 Connect to Claude / Cursor MCP, n8n & Make in 60 Seconds
 
-- **[Bulk B2B Website Email, Social & Tech Stack Enricher](https://apify.com/dutran917/b2b-website-contact-tech-enricher)** — Enrich 100–10,000+ company domains with verified emails, socials, CMS & missing ad pixels (`$5.00 / 1,000` domains).
-- **[Bulk Shopify Store Product Catalog, Pricing & Stock Spy](https://apify.com/dutran917/shopify-product-catalog-price-spy)** — Extract complete product catalogs, variant prices, discounts & stock from 1–500+ Shopify stores (`$1.50 / 1,000` products).
-- **[Bulk Website & Docs Sitemap-to-Markdown RAG Extractor](https://apify.com/dutran917/sitemap-to-markdown-rag-extractor)** — Convert documentation sites & sitemaps into clean, token-counted LLM Markdown for RAG & Vector DBs (`$3.00 / 1,000` pages).
-- **[AI-SEO / GEO Citation Auditor & llms.txt Bulk Generator](https://apify.com/dutran917/apify-geo-llmstxt-auditor)** — Audit 16 AI crawlers, score GEO readiness (0–100) & generate `/llms.txt` in bulk (`$15.00 / 1,000` pages).
-- **[YouTube Outlier Video, Viral Velocity & Hook Formula Finder](https://apify.com/dutran917/apify-youtube-outlier-analyzer)** — Extract 3x–20x breakout YouTube outlier videos & title hook formulas without an API key (`$5.00 / 1,000` outliers).
-- **[Free Creator Calculators & Full B2B API Comparison Matrix](https://dutran917.github.io/tools/apify-b2b-cloud-apis/)** • **[Structured Pricing (`/pricing.md`)](https://dutran917.github.io/tools/pricing.md)**
+### 1. Claude Desktop / Cursor / Windsurf (Official Apify MCP Server)
+Add to your `claude_desktop_config.json` or `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "apify-geo-auditor": {
+      "url": "https://mcp.apify.com?actors=dutran917/apify-geo-llmstxt-auditor",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### 2. n8n & Make.com Automation
+- **n8n:** Add the official **Apify** node → choose **Run an Actor and Get Dataset** → Actor ID: `dutran917/apify-geo-llmstxt-auditor` → pass `"urls": {{ $json.prospectDomains }}` → map `geoScore`, `topFixes`, and `contactEmails` straight into Clay, HubSpot, Instantly, or Google Sheets.
+- **Make.com:** Use **Apify → Run an Actor** (`Sync = Yes`) + **Apify → Get Dataset Items** to automate weekly AI-visibility monitoring or inbound lead-magnet GEO reports.
+
+### 3. Direct REST API (`cURL`)
+```bash
+curl -X POST "https://api.apify.com/v2/acts/dutran917~apify-geo-llmstxt-auditor/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls":["https://apify.com"],"maxPagesPerDomain":5,"generateLlmsFull":true}'
+```
+
+---
+
+## 🛠️ Maintenance & Support SLA
+Maintained actively by **Du Trần (`@dutran917`)**. Bug reports or edge-case domain requests opened via the Apify **Issues** tab are triaged within **24 hours**.
+
+## 🔗 Companion B2B Cloud APIs & Free Tools
+- **[YouTube Outlier & Hook Finder](https://apify.com/dutran917/apify-youtube-outlier-analyzer)** (`$5.00 / 1k` outliers — zero YouTube API key needed)
+- **[B2B Email & Ad Pixel Enricher](https://apify.com/dutran917/b2b-website-contact-tech-enricher)** (`$5.00 / 1k` domains — emails, socials & missing Meta/TikTok pixels)
+- **[Shopify Price & Catalog Scraper](https://apify.com/dutran917/shopify-product-catalog-price-spy)** (`$1.50 / 1k` products — variants, discounts & stock)
+- **[Sitemap to Markdown RAG Crawler](https://apify.com/dutran917/sitemap-to-markdown-rag-extractor)** (`$3.00 / 1k` pages — token-counted LLM Markdown)
+- **[Free Interactive Calculators & API Guide](https://dutran917.github.io/tools/apify-b2b-cloud-apis/)** • **[Structured AI Pricing (`/pricing.md`)](https://dutran917.github.io/tools/pricing.md)**

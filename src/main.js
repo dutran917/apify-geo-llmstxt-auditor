@@ -1,5 +1,6 @@
 import { Actor } from 'apify';
 import * as cheerio from 'cheerio';
+import { gotScraping } from 'got-scraping';
 
 const AI_CRAWLERS = [
   { agent: 'GPTBot', engine: 'OpenAI Training & Knowledge' },
@@ -32,20 +33,57 @@ async function safeCharge(eventName, count = 1) {
   }
 }
 
-async function fetchText(url, timeoutMs = 10000) {
+let cachedProxyConfig = undefined;
+async function getProxyUrl() {
   try {
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; GEOAuditorBot/1.0; +https://apify.com)',
-        Accept: 'text/html,application/xhtml+xml,application/xml,text/plain;q=0.9,*/*;q=0.8',
-      },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    return { ok: res.ok, status: res.status, finalUrl: res.url || url, text: await res.text() };
-  } catch (err) {
-    return { ok: false, status: 0, finalUrl: url, text: '', error: err.message };
+    if (cachedProxyConfig === undefined) {
+      cachedProxyConfig = (await Actor.createProxyConfiguration()) || null;
+    }
+    return cachedProxyConfig ? await cachedProxyConfig.newUrl() : undefined;
+  } catch {
+    cachedProxyConfig = null;
+    return undefined;
   }
+}
+
+async function fetchText(url, timeoutMs = 12000) {
+  // Pass 1: Direct Chrome TLS-fingerprint request via got-scraping (fast, $0 proxy cost, passes standard Cloudflare TLS checks)
+  for (const useProxy of [false, true]) {
+    try {
+      const proxyUrl = useProxy ? await getProxyUrl() : undefined;
+      if (useProxy && !proxyUrl) break;
+      const res = await gotScraping({
+        url,
+        proxyUrl,
+        timeout: { request: timeoutMs },
+        followRedirect: true,
+        throwHttpErrors: false,
+        headerGeneratorOptions: {
+          browsers: [{ name: 'chrome', minVersion: 128 }],
+          devices: ['desktop'],
+          operatingSystems: ['macos', 'windows'],
+        },
+      });
+      const body = String(res.body || '');
+      const isCfChallenge =
+        (res.statusCode === 403 || res.statusCode === 429 || res.statusCode === 503) &&
+        /cf-mitigated|Just a moment\.\.\.|challenge-platform/i.test(body);
+      if (isCfChallenge && !useProxy) {
+        continue; // Automatically escalate to Apify Proxy on Pass 2
+      }
+      return {
+        ok: res.statusCode >= 200 && res.statusCode < 400,
+        status: res.statusCode,
+        finalUrl: res.url || url,
+        text: body,
+        wafChallenged: isCfChallenge,
+      };
+    } catch (err) {
+      if (!useProxy) continue;
+      return { ok: false, status: 0, finalUrl: url, text: '', error: err.message };
+    }
+  }
+  return { ok: false, status: 403, finalUrl: url, text: '', wafChallenged: true };
 }
 
 function parseRobotsAiPermissions(robotsTxt) {
