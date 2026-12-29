@@ -6,14 +6,14 @@ Audit **1 to 5,000+ websites per run** for **Generative Engine Optimization (GEO
 
 ---
 
-## 💰 Transparent Pay-Per-Event Pricing (Works With Apify's Free $5/mo Credit)
+## 💰 Transparent Pay-Per-Event Pricing (1,000+ Pages Free With Monthly Apify Credit)
 
-No monthly subscription lock-in. Every Apify account receives **$5.00/month in free platform credits**, letting you audit ~300 pages for **$0 out of pocket**:
+No monthly subscription lock-in. Every Apify account receives **$5.00/month in free platform credits**, letting you audit **1,000+ pages every month for $0 out of pocket**:
 
 | Event | Unit Price (Free Tier) | Volume Example (100 Pages / 15 Sites) | Volume Example (1,000 Pages) |
 |---|---|---|---|
-| `PAGE_AUDITED` | **$0.015 / page** (`$15.00 / 1k`) | `$1.50` *(covered by free $5 credit)* | `$15.00` *(Scale/Business discounts apply)* |
-| `LLMS_TXT_GENERATED` | **$0.05 / domain** | `$0.75` *(15 ready-to-host `llms.txt` bundles)* | — |
+| `PAGE_AUDITED` | **$0.004 / page** (`$4.00 / 1k`) | `$0.40` *(covered by free $5 credit)* | `$4.00` *(covered by free $5 credit!)* |
+| `LLMS_TXT_GENERATED` | **$0.01 / domain** | `$0.15` *(15 ready-to-host `llms.txt` bundles)* | — |
 | Unreachable / Offline URLs | **$0.00** | **$0.00** *(never billed)* | **$0.00** |
 
 ---

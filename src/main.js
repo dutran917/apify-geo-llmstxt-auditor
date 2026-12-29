@@ -81,16 +81,17 @@ async function fetchText(url, timeoutMs = 8000, allowProxyRetry = true) {
       return {
         ok: res.statusCode >= 200 && res.statusCode < 400,
         status: res.statusCode,
+        contentType: String(res.headers?.['content-type'] || ''),
         finalUrl: res.url || url,
         text: body,
         wafChallenged: isCfChallenge,
       };
     } catch (err) {
       if (!useProxy) continue;
-      return { ok: false, status: 0, finalUrl: url, text: '', error: err.message };
+      return { ok: false, status: 0, contentType: '', finalUrl: url, text: '', error: err.message };
     }
   }
-  return { ok: false, status: 403, finalUrl: url, text: '', wafChallenged: true };
+  return { ok: false, status: 403, contentType: '', finalUrl: url, text: '', wafChallenged: true };
 }
 
 function parseRobotsAiPermissions(robotsTxt) {
@@ -329,6 +330,12 @@ try {
 
     function isValidLlmsMarkdown(resObj) {
       if (!resObj || !resObj.ok || !resObj.text) return false;
+      const ct = String(resObj.contentType || '').toLowerCase();
+      if (ct.includes('text/html') || ct.includes('application/xhtml')) {
+        // Double-check body if server mislabels plain text, otherwise reject HTML pages
+        const s0 = String(resObj.text).trim().slice(0, 500);
+        if (/<!doctype|<html|<head|<body|<script|<meta/i.test(s0)) return false;
+      }
       const sample = String(resObj.text).trim().slice(0, 4000);
       // Reject HTML SPA soft-404 pages that return HTTP 200 with <!DOCTYPE html> / <html> / <head>
       if (/^<!doctype\s+html|^<html\b|<head\b|<body\b|<script\b/i.test(sample)) return false;
@@ -339,10 +346,59 @@ try {
     const robotsAudit = parseRobotsAiPermissions(
       robotsRes.ok && !/^<!doctype\s+html|^<html\b/i.test(robotsRes.text.trim()) ? robotsRes.text : ''
     );
-    const existingLlmsTxt =
-      (isValidLlmsMarkdown(subLlmsRes) ? subLlmsRes.text : '') ||
-      (isValidLlmsMarkdown(rootLlmsRes) ? rootLlmsRes.text : '');
-    const hasExistingLlmsTxt = Boolean(existingLlmsTxt.trim());
+
+    const primaryRootCand = isValidLlmsMarkdown(subLlmsRes) ? subLlmsRes : rootLlmsRes;
+    const rootFound = isValidLlmsMarkdown(primaryRootCand);
+    const root_llms_txt = {
+      found: rootFound,
+      url: basePathPrefix ? `${origin}${basePathPrefix}/llms.txt` : `${origin}/llms.txt`,
+      finalUrl: rootFound ? primaryRootCand.finalUrl : null,
+      status: primaryRootCand?.status || 0,
+      contentType: primaryRootCand?.contentType || null,
+      preview200: rootFound ? String(primaryRootCand.text).trim().slice(0, 200) : null,
+    };
+
+    // Automatic docs/developer subdomain fallback when root domain returns 404
+    let docs_subdomain_llms_txt = {
+      found: false,
+      url: null,
+      finalUrl: null,
+      status: null,
+      contentType: null,
+      preview200: null,
+    };
+
+    if (!rootFound) {
+      const apexHost = entryUrl.hostname.replace(/^www\./i, '');
+      const subPrefixes = ['docs', 'developers', 'help', 'platform'].filter(
+        (sp) => !entryUrl.hostname.toLowerCase().startsWith(`${sp}.`)
+      );
+      const subChecks = await Promise.all(
+        subPrefixes.map(async (sp) => {
+          const probeUrl = `https://${sp}.${apexHost}/llms.txt`;
+          const r = await fetchText(probeUrl, 5500, false);
+          return { probeUrl, r };
+        })
+      );
+      const hit = subChecks.find((item) => isValidLlmsMarkdown(item.r));
+      if (hit) {
+        docs_subdomain_llms_txt = {
+          found: true,
+          url: hit.probeUrl,
+          finalUrl: hit.r.finalUrl,
+          status: hit.r.status,
+          contentType: hit.r.contentType || null,
+          preview200: String(hit.r.text).trim().slice(0, 200),
+        };
+      }
+    }
+
+    const hasExistingLlmsTxt = Boolean(root_llms_txt.found || docs_subdomain_llms_txt.found);
+    const llmsTxtLocation = root_llms_txt.found
+      ? 'root'
+      : docs_subdomain_llms_txt.found
+        ? 'docs_subdomain'
+        : 'none';
 
     const sitemapXml = (subSitemapRes.ok && subSitemapRes.text.includes('<loc>'))
       ? subSitemapRes.text
@@ -450,6 +506,9 @@ try {
       grade: scoreToGrade(geoScore),
       pagesAudited: auditedPages.length,
       hasExistingLlmsTxt,
+      llmsTxtLocation,
+      root_llms_txt,
+      docs_subdomain_llms_txt,
       hasSitemapXml: sitemapUrls.length > 0,
       contactEmails,
       allowedAiBotsCount: robotsAudit.allowedCount,
