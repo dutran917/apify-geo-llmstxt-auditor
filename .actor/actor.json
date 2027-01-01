@@ -1,9 +1,9 @@
 {
   "actorSpecification": 1,
-  "name": "geo-llmstxt-auditor",
-  "title": "AI-SEO / GEO Citation Auditor & llms.txt Generator (MCP Ready)",
-  "description": "Audit any website for ChatGPT, Perplexity, Claude & Google AI Overviews citation readiness (0-100 GEO score), verify 16 AI crawler permissions in robots.txt, and auto-generate spec-compliant llms.txt and llms-full.txt files.",
-  "version": "1.0",
+  "name": "apify-geo-llmstxt-auditor",
+  "title": "AI-SEO & llms.txt",
+  "description": "Audit websites for ChatGPT, Perplexity, Claude & Google AI Overviews readiness (0-100 GEO score), probe root + docs.* /llms.txt, check 16 AI crawler rules, and generate spec-compliant llms.txt files.",
+  "version": "1.2",
   "buildTag": "latest",
   "dockerfile": "../Dockerfile",
   "readme": "../README.md",

@@ -299,8 +299,8 @@ await Actor.init();
 
 try {
   const input = (await Actor.getInput()) || {};
-  const rawUrls = Array.isArray(input.urls) && input.urls.length > 0 ? input.urls : ['https://dutran917.github.io/tools/'];
-  const maxPagesPerDomain = Math.min(50, Math.max(1, Number(input.maxPagesPerDomain || 8)));
+  const rawUrls = Array.isArray(input.urls) && input.urls.length > 0 ? input.urls : ['https://linear.app', 'https://cal.com'];
+  const maxPagesPerDomain = Math.min(50, Math.max(1, Number(input.maxPagesPerDomain || 4)));
   const generateLlmsFull = input.generateLlmsFull !== false;
   const concurrency = Math.min(12, Math.max(1, Number(input.concurrency || 5)));
 
